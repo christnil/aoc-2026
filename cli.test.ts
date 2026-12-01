@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
+const cliPath = join(repositoryRoot, 'cli.ts');
+const tsxPath = join(repositoryRoot, 'node_modules/tsx/dist/cli.mjs');
+
+function runCli(args: string[], cwd = repositoryRoot) {
+  return spawnSync(process.execPath, [tsxPath, cliPath, ...args], {
+    cwd,
+    encoding: 'utf8',
+  });
+}
+
+test('runs day 1 example and formats both answers', () => {
+  const result = runCli(['1', '--example']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'Day 01\nPart 1: 15\nPart 2: 120\n');
+});
+
+test('supports selecting one part', () => {
+  const result = runCli(['--day', '1', '--part', '2', '--example']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'Day 01\nPart 2: 120\n');
+});
+
+test('reads custom input relative to invocation cwd', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'aoc26-cli-'));
+  try {
+    await writeFile(join(cwd, 'custom.txt'), '4\n6\n', 'utf8');
+    const result = runCli(['1', '--part', '1', '--input', 'custom.txt'], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, 'Day 01\nPart 1: 10\n');
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('resolves default example paths from the CLI location, not invocation cwd', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'aoc26-cli-cwd-'));
+  try {
+    const result = runCli(['1', '--example'], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Part 1: 15/);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('reports a missing input with a useful hint', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'aoc26-missing-input-'));
+  try {
+    const result = runCli(['1', '--input', 'absent.txt'], cwd);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Input file not found:.*absent\.txt.*--input PATH/s);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('reports a missing implementation without a stack trace', () => {
+  const result = runCli(['25', '--example']);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /No implementation found for day 25/);
+  assert.doesNotMatch(result.stderr, / at .*\(/);
+});
+
+test('help succeeds without loading a day or input', () => {
+  const result = runCli(['--help']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Usage: npm start/);
+});
