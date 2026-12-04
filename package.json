@@ -4,17 +4,20 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.2.12"
+  },
+  "imports": {
+    "#lib/*": "./lib/*.ts"
   },
   "scripts": {
-    "start": "tsx cli.ts",
-    "test": "tsx --test",
+    "start": "bun cli.ts",
+    "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test"
+    "check": "bun run typecheck && bun test"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "tsx": "^4.20.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
     "typescript": "^5.9.0"
   }
 }

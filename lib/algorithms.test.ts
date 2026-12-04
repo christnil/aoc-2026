@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'bun:test';
 
-import { product, sum } from './algorithms.js';
+import { product, sum } from '#lib/algorithms';
 
 test('sum and product consume iterables', () => {
   assert.equal(sum([1, 2, 3, 4, 5]), 15);

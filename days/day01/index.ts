@@ -1,5 +1,5 @@
-import { product, sum } from "../../lib/algorithms.js";
-import { numbers } from "../../lib/parsers.js";
+import { product, sum } from "#lib/algorithms";
+import { numbers } from "#lib/parsers";
 
 type Counts = Record<number, number>;
 

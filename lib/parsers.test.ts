@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'bun:test';
 
-import { blocks, lines, numbers } from './parsers.js';
+import { blocks, lines, numbers } from '#lib/parsers';
 
 test('lines trims trailing newlines and handles CRLF', () => {
   assert.deepEqual(lines('alpha\r\nbeta\r\n'), ['alpha', 'beta']);

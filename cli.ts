@@ -1,15 +1,15 @@
 import { pathToFileURL } from 'node:url';
-import { parseArgs, CliArgumentError } from './lib/cli-args.js';
-import { runDay, CliRunError } from './lib/runner.js';
+import { parseArgs, CliArgumentError } from '#lib/cli-args';
+import { runDay, CliRunError } from '#lib/runner';
 
-export const usage = `Usage: npm start -- [day] [options]
+export const usage = `Usage: ./aoc [day] [options]
 
 Run an Advent of Code solution (default day is today's local date).
 
 Options:
   -d, --day DAY       Select a day (1-25); alternative to positional day
   -p, --part PART     Run 1, 2, or both (default: both)
-  -e, --example       Read days/dayNN/example.txt
+  -e, --example       Read example.txt for part 1; part 2 uses example2.txt when present
   -i, --input PATH    Read a custom input file (relative to current directory)
   -h, --help          Show this help`;
 

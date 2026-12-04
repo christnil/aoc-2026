@@ -4,14 +4,21 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import test from 'node:test';
+import { test } from 'bun:test';
 
 const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
 const cliPath = join(repositoryRoot, 'cli.ts');
-const tsxPath = join(repositoryRoot, 'node_modules/tsx/dist/cli.mjs');
+const executablePath = join(repositoryRoot, 'aoc');
 
 function runCli(args: string[], cwd = repositoryRoot) {
-  return spawnSync(process.execPath, [tsxPath, cliPath, ...args], {
+  return spawnSync(process.execPath, [cliPath, ...args], {
+    cwd,
+    encoding: 'utf8',
+  });
+}
+
+function runExecutable(args: string[], cwd = repositoryRoot) {
+  return spawnSync(executablePath, args, {
     cwd,
     encoding: 'utf8',
   });
@@ -52,6 +59,17 @@ test('resolves default example paths from the CLI location, not invocation cwd',
   }
 });
 
+test('executable runs from outside the repository', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'aoc26-executable-'));
+  try {
+    const result = runExecutable(['3', '--example'], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, 'Day 03\nPart 1: 0\nPart 2: 1\n');
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
 test('reports a missing input with a useful hint', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'aoc26-missing-input-'));
   try {
@@ -73,5 +91,5 @@ test('reports a missing implementation without a stack trace', () => {
 test('help succeeds without loading a day or input', () => {
   const result = runCli(['--help']);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Usage: npm start/);
+  assert.match(result.stdout, /Usage: \.\/aoc/);
 });

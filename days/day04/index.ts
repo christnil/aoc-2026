@@ -1,4 +1,4 @@
-import * as parsers from "../../lib/parsers.js";
+import * as parsers from "#lib/parsers";
 
 export function part1(raw: string): number {
   return parsers

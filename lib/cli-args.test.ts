@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import { CliArgumentError, parseArgs } from './cli-args.js';
+import { test } from 'bun:test';
+import { CliArgumentError, parseArgs } from '#lib/cli-args';
 
 test('parses day selectors and supported options', () => {
   assert.deepEqual(parseArgs(['7', '--part', '1', '--example']), {

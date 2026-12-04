@@ -1,6 +1,6 @@
-import * as parsers from "../../lib/parsers.js";
-import * as linalg from "../../lib/linalg.js";
-import * as grid from "../../lib/grid.js";
+import * as parsers from "#lib/parsers";
+import * as linalg from "#lib/linalg";
+import * as grid from "#lib/grid";
 
 const TREE = "#";
 const DIRT = ".";

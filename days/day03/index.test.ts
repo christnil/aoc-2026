@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from 'bun:test';
 
-import { part2 } from "./index.js";
+import { part2 } from "./index.ts";
 
 test("day 03 handles rotations", () => {
   assert.equal(
