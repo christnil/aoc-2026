@@ -15,8 +15,7 @@ gitignored `input.txt` beside each solution. To add a day, create its directory
 and export named, typed `part1` and `part2` functions matching
 `DaySolution` in `lib/types.ts`. Both functions receive the original input as a
 raw string; parsing helpers in `lib/parsers.ts` provide common interpretations
-without changing that input. The day 1 implementation is only a dummy example,
-not an actual Advent of Code solution.
+without changing that input.
 
 Copy an example to `input.txt` or paste your personal puzzle input there. Keep
 personal inputs private; `days/*/input.txt` is gitignored. Run `npm run check`

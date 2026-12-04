@@ -17,25 +17,25 @@ function runCli(args: string[], cwd = repositoryRoot) {
   });
 }
 
-test('runs day 1 example and formats both answers', () => {
-  const result = runCli(['1', '--example']);
+test('runs day 3 example and formats both answers', () => {
+  const result = runCli(['3', '--example']);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, 'Day 01\nPart 1: 15\nPart 2: 120\n');
+  assert.equal(result.stdout, 'Day 03\nPart 1: 0\nPart 2: 1\n');
 });
 
 test('supports selecting one part', () => {
-  const result = runCli(['--day', '1', '--part', '2', '--example']);
+  const result = runCli(['--day', '3', '--part', '2', '--example']);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, 'Day 01\nPart 2: 120\n');
+  assert.equal(result.stdout, 'Day 03\nPart 2: 1\n');
 });
 
 test('reads custom input relative to invocation cwd', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'aoc26-cli-'));
   try {
-    await writeFile(join(cwd, 'custom.txt'), '4\n6\n', 'utf8');
-    const result = runCli(['1', '--part', '1', '--input', 'custom.txt'], cwd);
+    await writeFile(join(cwd, 'custom.txt'), '##\n##\n', 'utf8');
+    const result = runCli(['3', '--part', '1', '--input', 'custom.txt'], cwd);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, 'Day 01\nPart 1: 10\n');
+    assert.equal(result.stdout, 'Day 03\nPart 1: 1\n');
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
@@ -44,9 +44,9 @@ test('reads custom input relative to invocation cwd', async () => {
 test('resolves default example paths from the CLI location, not invocation cwd', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'aoc26-cli-cwd-'));
   try {
-    const result = runCli(['1', '--example'], cwd);
+    const result = runCli(['3', '--example'], cwd);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Part 1: 15/);
+    assert.equal(result.stdout, 'Day 03\nPart 1: 0\nPart 2: 1\n');
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
@@ -55,7 +55,7 @@ test('resolves default example paths from the CLI location, not invocation cwd',
 test('reports a missing input with a useful hint', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'aoc26-missing-input-'));
   try {
-    const result = runCli(['1', '--input', 'absent.txt'], cwd);
+    const result = runCli(['3', '--input', 'absent.txt'], cwd);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Input file not found:.*absent\.txt.*--input PATH/s);
   } finally {
