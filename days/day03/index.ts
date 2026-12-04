@@ -1,4 +1,6 @@
 import * as parsers from "../../lib/parsers.js";
+import * as linalg from "../../lib/linalg.js";
+import * as grid from "../../lib/grid.js";
 
 const TREE = "#";
 const DIRT = ".";
@@ -28,25 +30,8 @@ export function part1(raw: string): number {
   return squares;
 }
 
-const vecAdd = (x: number[], y: number[]) => x.map((xElem, i) => xElem + y[i]);
-
-const multiply = (A: number[][], x: number[]) =>
-  A.map((v) => v.reduce((acc, curr, i) => acc + curr * x[i], 0));
-
-const rotate2d = (x: number[]) =>
-  multiply(
-    [
-      [0, -1],
-      [1, 0],
-    ],
-    x,
-  );
-
-const getVector = (from: number[], to: number[]) =>
-  to.map((x, i) => x - from[i]);
-
-const isGridPositionTree = (x: number[], grid: string[][]) =>
-  x[0] >= 0 && x[0] < grid.length && grid[x[0]][x[1]] == TREE;
+const isGridPositionTree = (x: number[], g: string[][]) =>
+  grid.get(g, x) === TREE;
 
 export function part2(raw: string): number {
   const grid = parsers.grid(raw);
@@ -63,12 +48,12 @@ export function part2(raw: string): number {
   trees.forEach((p1, i) => {
     trees.forEach((p2, j) => {
       if (i === j) return;
-      const v = getVector(p1, p2);
-      const v1 = rotate2d(v);
-      const p3 = vecAdd(p2, v1);
+      const v = linalg.getVector(p1, p2);
+      const v1 = linalg.rotateClockwise2D(v);
+      const p3 = linalg.add(p2, v1);
       if (!isGridPositionTree(p3, grid)) return;
-      const v2 = rotate2d(v1);
-      const p4 = vecAdd(p3, v2);
+      const v2 = linalg.rotateClockwise2D(v1);
+      const p4 = linalg.add(p3, v2);
       if (!isGridPositionTree(p4, grid)) return;
       squares++;
     });
