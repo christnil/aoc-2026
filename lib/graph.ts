@@ -62,10 +62,12 @@ export function search<N extends NodeId>(
 export function flood<N extends NodeId>(
   start: N,
   neighbors: Neighbors<N>,
+  maxCost?: number,
 ): Map<N, number> {
   const distances = new Map<N, number>();
 
   for (const step of walk(start, neighbors, "bfs")) {
+    if (maxCost && step.cost > maxCost) break;
     distances.set(step.node, step.cost);
   }
 
